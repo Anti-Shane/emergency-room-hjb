@@ -16,7 +16,7 @@ In the interior, the formal stationary HJB equation for optimal joint survival i
 
 $$
 \tfrac12\Delta V+b\sum_i\partial_i V+\max_i\partial_i V=0,
-\qquad V=0\quad\text{on an axis.}
+\qquad V=0\quad\text{when }\min_i x_i=0.
 $$
 
 The ranked coupling in the manuscript gives drift to the current minimum. With the same starting state, it keeps every lower partial sum at least as large as under a competing allocation, while the total is equal. The first partial sum is the minimum itself. This orders the first hitting times and yields optimality for all-survive at any fixed horizon and over the infinite horizon, under the coupling assumptions. In the numerical experiment $b=0$.
