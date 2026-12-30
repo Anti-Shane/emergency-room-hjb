@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\mathrm{d}}
+\title{Pathwise Majorization for\\Brownian Drift Allocation}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We consider Brownian coordinates with a common baseline drift and a shared control budget. For every finite dimension and every progressively measurable allocation, we couple its ranked paths with those of the policy that allocates to a current minimum. In the coupling, this policy increases the sum of the $k$ smallest coordinates simultaneously for every $k$ and every time, and preserves the total. The proof contracts a system of scalar Skorokhod maps with moving barriers. The same comparison gives a greedy policy for capped allocations and, more generally, for convex hulls of permuted allocation vectors. For the independent three-coordinate model, we give an exponential bound on the error in replacing a distant coordinate by its two-coordinate continuation value. We prove convergence of a sorted finite-difference scheme at fixed truncation and report its grid sensitivity and an independent Brownian-bridge experiment.
+\end{abstract}
+
+\section{Introduction}
+
+We study the allocation of a shared drift budget among Brownian coordinates. The system survives up to time $T$ if no coordinate has reached zero by $T$. McKean and Shepp~\cite{McKeanShepp} derived the two-coordinate infinite-horizon value and credited Pemantle with a coupling for all-survive optimality in arbitrary finite dimension. Guo, Tang and Touzi~\cite[Theorems 4.1--4.2]{GuoTangTouzi} prove the infinite-horizon all-survive result using the Hamilton--Jacobi--Bellman equation and characterize the recursive boundary traces at infinity. Their optimality theorem also shows that the same feedback is suboptimal for maximizing the expected number of survivors. For the all-survive objective, their pairwise derivative comparison in Section~8 already gives Schur concavity of the infinite-horizon value. Grandits and Klein~\cite{GranditsKlein} prove a related two-coordinate optimality result with correlated Brownian motions and transfers. Sarantsev~\cite[Theorems 3.1--3.2]{Sarantsev} proves comparisons for the gaps, collision terms and ranked positions of competing Brownian particles.
+
+Our comparison is in the order of the sums of the $k$ smallest coordinates. Fixing the total identifies this as majorization, with the feedback path more balanced at every time. The order gives finite-horizon survival comparisons and Schur concavity in the initial allocation. The fixed-point proof works for arbitrary adapted competitors and yields a greedy policy for a family of constrained budgets. The computational part uses the explicit two-coordinate value on the artificial boundary of a three-dimensional box. An exponential estimate quantifies the recursive trace in this setting, and convergence at fixed box size justifies the grid approximation to each continuous exit payoff.
+
+\section{Model and pathwise comparison}\label{sec:model}
+
+Fix $n\geq2$, a common baseline drift $b\in\R$ and an initial state $x\in(0,\infty)^n$. Let $B=(B_1,\ldots,B_n)$ be a standard Brownian motion in a filtration satisfying the usual conditions. Let $u$ be any progressively measurable process taking values in the simplex $\{a\in[0,1]^n:\sum_i a_i=1\}$. Define the continued labelled process and first ruin time by
+\begin{equation}\label{eq:model}
+Y_i^u(t)=x_i+B_i(t)+bt+\int_0^t u_i(s)\,\dd s,\qquad
+\tau^u=\inf\{t\geq0:\min_i Y_i^u(t)=0\}.
+\end{equation}
+We use $\inf\varnothing=\infty$. Write $y_{(1)}\leq\cdots\leq y_{(n)}$ for increasing order and $S_k(y)=\sum_{j=1}^k y_{(j)}$ with $S_0=0$. Let $i(y)$ be the smallest label attaining $\min_i y_i$. The minimum-coordinate feedback has drift $b\mathbf{1}+e_{i(y)}$, where $e_i$ is the $i$th coordinate vector. We denote its process and ruin time by $X^*$ and $\tau^*$.
+
+\begin{theorem}[Pathwise comparison of the smallest-coordinate sums]\label{thm:main}
+The minimum-coordinate feedback has a unique strong solution. For every admissible $u$ there is a coupling of the ranked feedback process and the ranked competitor such that almost surely
+\begin{equation}\label{eq:partial-order}
+S_k(X^*(t))\geq S_k(Y^u(t))\quad (1\leq k<n),\qquad
+S_n(X^*(t))=S_n(Y^u(t))\quad\text{for all }t\geq0.
+\end{equation}
+In this coupling $\tau^*\geq\tau^u$. In particular the feedback maximizes $\Pp_x(\tau>T)$ for every $T\geq0$ and $\Pp_x(\tau=\infty)$.
+\end{theorem}
+
+\subsection{Well-posedness and the ranked equation}
+
+Write $m(y)=\min_i y_i$. The vector $e_{i(y)}$ is a supergradient of the concave function $m$. Applying the supergradient inequality at $y$ and $z$ gives
+\[
+  \langle y-z,e_{i(y)}-e_{i(z)}\rangle\leq0 .
+\]
+For two feedback solutions with the same noise and initial state, the difference has finite variation. The chain rule and the last inequality make its squared norm nonincreasing, which proves pathwise uniqueness. The bounded Borel drift gives weak existence by Girsanov's theorem on each finite interval. The weak-existence and pathwise-uniqueness theorem yields the strong solution, consistently across intervals. In particular the time-homogeneous feedback is strong Markov.
+
+For the competitor, let $p_t(j)$ denote the label of rank $j$ at time $t$, breaking ties by increasing label. The continuous adapted state is predictable, and composition with the Borel rank permutation gives predictable indicators in the stochastic integrals
+\[
+  \beta_j(t)=\sum_{i=1}^{n}\int_0^t\1_{\{p_s(j)=i\}}\,\dd B_i(s).
+\]
+Since $\dd\langle \beta_j,\beta_\ell\rangle_t=\delta_{j\ell}\dd t$, L\'evy's characterization makes $\beta$ a standard $n$-dimensional Brownian motion. Pairwise tie sets have zero Lebesgue measure by the occupation-time formula and $\dd\langle Y_i^u-Y_j^u\rangle_t=2\,\dd t$. There are almost surely no triple ties at positive times. On each finite interval an equivalent Girsanov measure removes the bounded drift. Under that measure two differences from three distinct coordinates are a nondegenerate planar Brownian motion, which does not hit a specified point at positive times. This also applies when the differences start at zero by conditioning at positive times tending to zero. A finite union over triples and a countable union over intervals transfer the result to the original measure.
+
+The ranked semimartingale decomposition~\cite{BannerGhomrasni} now gives continuous nondecreasing regulators $K_j$ starting at zero, with $K_0=K_n=0$, such that
+\[
+ \dd Y_{(j)}^u
+ =(b+u_{p_t(j)}(t))\,\dd t+\dd\beta_j+\dd K_{j-1}-\dd K_j .
+\]
+For $1\leq j<n$, $\dd K_j$ is supported on $\{Y^u_{(j)}=Y^u_{(j+1)}\}$. The sign follows from the ascending convention. For a pair of meeting coordinates, Tanaka's formula subtracts the collision term from the smaller rank and adds it to the larger one. Any ties at the initial instant carry no mass because the regulators are continuous. Pairwise ties do not affect the time integrals.
+
+Set $A_k(t)=\sum_{j=1}^k u_{p_t(j)}(t)$ and define
+\begin{equation}\label{eq:drivers}
+F_0=0,\qquad F_k(t)=S_k(x)+bk t+\sum_{j=1}^k\beta_j(t)+\int_0^t A_k(s)\,\dd s,\quad
+1\leq k\leq n.
+\end{equation}
+Writing $S_k(t)=S_k(Y^u(t))$, the ranked equations telescope to $S_k=F_k-K_k$, with $S_n=F_n$. The ordering of increments gives
+\begin{equation}\label{eq:barriers}
+ S_k(t)\leq \tfrac12\big(S_{k-1}(t)+S_{k+1}(t)\big),\qquad
+ \dd K_k\text{ is carried by equality},\qquad 1\leq k<n.
+\end{equation}
+
+\subsection{Comparison for the reflection system}
+
+\begin{lemma}\label{lem:comparison}
+On any finite interval $[0,T]$, let $F_0=0$ and let $F_1,\ldots,F_n$ be continuous with $2F_k(0)\leq F_{k-1}(0)+F_{k+1}(0)$ for $1\leq k<n$. The reflection system $S_k=F_k-K_k$ with \eqref{eq:barriers}, continuous nondecreasing $K_k$ starting at zero, $S_0=0$ and $S_n=F_n$, has a unique solution. It is a measurable, nonanticipating function of $F$. Suppose $\widetilde F_0=F_0$, $\widetilde F_n=F_n$, and each $H_k=\widetilde F_k-F_k$ for $1\leq k<n$ is nondecreasing with $H_k(0)\geq0$. If $\widetilde F$ also satisfies the initial inequalities, then $\widetilde S_k\geq S_k$ for all $k$ and $t$.
+\end{lemma}
+
+\begin{proof}
+For continuous candidate paths $Z_1,\ldots,Z_{n-1}$, with endpoints $Z_0=0$ and $Z_n=F_n$, set $d_k^Z(s)=(Z_{k-1}(s)+Z_{k+1}(s))/2$. Define
+\begin{equation}\label{eq:map}
+ (\mathcal T_F Z)_k(t)
+ =\min\left\{ F_k(t),\inf_{0\leq s\leq t}
+       [F_k(t)-F_k(s)+d_k^Z(s)]\right\}.
+\end{equation}
+When $Z_k(0)=F_k(0)$ this is upper reflection of $F_k$ at the moving barrier $d_k^Z$. The regulator is $\sup_{0\leq s\leq t}(F_k(s)-d_k^Z(s))^+$. By the one-dimensional Skorokhod formula, it increases only at contact. The map preserves $Z_k(0)=F_k(0)$ and has continuous outputs.
+
+For $1\leq k<n$ put $w_k=\sin(\pi k/n)$, and set $w_0=w_n=0$. Equip the interior paths with the norm
+\[
+  \|Z\|_w=\max_{1\leq k<n}\frac{\sup_{0\leq t\leq T}|Z_k(t)|}{w_k}.
+\]
+For paths with the same endpoints,
+\[
+ \frac{\sup_t|(\mathcal T_F Z)_k(t)-(\mathcal T_F Z')_k(t)|}{w_k}
+ \leq \frac{w_{k-1}+w_{k+1}}{2w_k}\|Z-Z'\|_w
+ =\cos(\pi/n)\|Z-Z'\|_w .
+\]
+Since $\cos(\pi/n)<1$, iteration converges to the unique fixed point in the complete space of continuous paths with the specified initial values. Equation~\eqref{eq:map} then identifies the regulators and shows that any solution of the reflection problem is that fixed point. Iteration from the constant interior paths $Z_k(t)=F_k(0)$ proves measurability and nonanticipation. Solutions on different finite intervals agree on their overlaps.
+
+For comparison, set $d=\|(S-\widetilde S)^+\|_w$. The barriers of $S$ exceed those of $\widetilde S$ by at most $d(w_{k-1}+w_{k+1})/2$ at rank $k$. In \eqref{eq:map}, both $\widetilde F_k(t)$ and $\widetilde F_k(t)-\widetilde F_k(s)$ dominate their counterparts for $F$. Thus the fixed-point formulas give $(S_k-\widetilde S_k)^+\leq d(w_{k-1}+w_{k+1})/2$ for every $k,t$. Taking the weighted norm yields $d\leq\cos(\pi/n)d$, so $d=0$.
+\end{proof}
+
+\subsection{Coupling and consequences}
+
+On the competitor's space use its ranked Brownian motion $\beta$ in \eqref{eq:drivers} and replace $A_k$ by $1$ for every $1\leq k\leq n$. Denote the resulting inputs by $F^\circ$. Since $0\leq A_k\leq1$ and $A_n=1$, the differences $F_k^\circ-F_k=\int_0^\cdot(1-A_k(s))\,\dd s$ satisfy Lemma~\ref{lem:comparison}. Thus its fixed point $S^\circ$ dominates $S(Y^u)$ and has the same total at every time. For the actual feedback solution, applying the ranked decomposition yields the same deterministic map with its own standard ranked Brownian motion as input. The accumulated allocation is $t$ in each partial sum. Hence $S^\circ$ has the law of $S(X^*)$ on continuous path space. Taking successive differences reconstructs the ordered coordinates. Since $S_1$ is the minimum, positivity of the competitor up to any time implies positivity of the coupled feedback up to that time. This proves Theorem~\ref{thm:main}.
+
+The nonanticipation assumption makes the labelled state adapted and the rank integrands predictable. L\'evy's characterization then gives the Brownian property in the original filtration, including any additional information relative to which the driving noise is still Brownian. The construction fixes one arbitrary competitor at a time and produces the order of the ruin times as random variables on the coupled space. That order gives the full survival curve and its limit at infinity.
+
+The comparison makes any bounded measurable payoff increasing in the partial-sum path order maximal under the feedback. It also orders feedback processes started at distinct initial conditions with the same total. Indeed, if $S_k(x)\geq S_k(y)$ for every $k<n$, using the same ranked Brownian motion makes the input differences the nonnegative constants $S_k(x)-S_k(y)$. The lemma applies directly. Consequently the optimal survival probability is Schur concave in the initial allocation of a fixed total, at each horizon including infinity.
+
+\begin{proposition}[Permutation-invariant Brownian covariance]
+Theorem~\ref{thm:main} and the initial-state order remain valid when the driving Brownian motion has a constant positive definite covariance matrix invariant under coordinate permutations.
+\end{proposition}
+\begin{proof}
+Such a matrix is of the form $\sigma^2[(1-\rho)I+\rho\mathbf{1}\mathbf{1}^{\mathsf T}]$ with $\sigma>0$ and $-1/(n-1)<\rho<1$. Every rank permutation preserves this matrix, so the covariance of the ranked stochastic integral is the same constant matrix and L\'evy's characterization still applies. Under the drift-removing change of measure, pair differences have positive variance and the two differences defining a triple tie have nondegenerate planar covariance. The rank decomposition still gives \eqref{eq:drivers}--\eqref{eq:barriers}. The deterministic comparison and the distributional identification are unchanged. Pathwise uniqueness still follows from the drift inequality, and positive definiteness gives weak existence by Girsanov's theorem.
+\end{proof}
+
+In the independent model, the infinite-horizon regime $b\leq-1/n$ has value zero because the total is a Brownian motion of variance rate $n$ and drift $nb+1\leq0$. It hits zero almost surely. When $b>-1/n$, constant equal allocation gives a strictly positive survival probability.
+
+For $n=2$ the same comparison reduces to a one-dimensional reflected gap. With $D=Y_{(2)}^u-Y_{(1)}^u$, its unreflected driver has Brownian part $\beta_2-\beta_1$ and rank drift $1-2A_1\geq-1$. The feedback gap uses drift $-1$. Upper and lower gap values under that coupling are ordered by the usual reflection formula, since the difference of the two drivers is nonnegative and nondecreasing. As $S_1=(S_2-D)/2$, the smaller feedback gap gives the larger feedback minimum.
+
+\section{Greedy allocation with per-coordinate constraints}\label{sec:constraints}
+
+Let $\alpha_1\geq\cdots\geq\alpha_n\geq0$ with $\sum_j\alpha_j=1$. Suppose the admissible allocations take values in the convex hull of all permutations of $\alpha$. Define the greedy feedback by assigning $\alpha_j$ to the coordinate of rank $j$, using the same tie convention as before.
+
+\begin{theorem}\label{thm:constraints}
+Under the assumptions of Theorem~\ref{thm:main}, including its covariance extension, the greedy feedback for $\alpha$ has a unique strong solution and satisfies the pathwise order \eqref{eq:partial-order} against every admissible allocation in this convex hull. In particular it maximizes survival at every horizon.
+\end{theorem}
+\begin{proof}
+For each subset of size $k$, the sum of the allocation rates on that subset is at most $c_k=\sum_{j=1}^k\alpha_j$. This holds for permutations of $\alpha$ and passes to convex combinations. Thus the rank drift $A_k(t)$ contributed by any competitor to its $k$ smallest coordinates is at most $c_k$. Under the greedy feedback it equals $c_k$. The feedback drift beyond the common baseline is a supergradient of the concave function
+\[
+  x\longmapsto\sum_j\alpha_j x_{(j)}
+       =\min_{v\text{ a permutation of }\alpha} v\cdot x.
+\]
+The equality follows from the rearrangement inequality. The supergradient argument and boundedness give pathwise uniqueness and weak existence as in Section~\ref{sec:model}. With the competitor's ranked noise, replacing $A_k$ by $c_k$ in \eqref{eq:drivers} adds a nondecreasing function and preserves the driver of the total. Lemma~\ref{lem:comparison} and the same marginal-law argument prove the order.
+\end{proof}
+
+For a common per-coordinate cap $q\in[1/n,1]$, take $\alpha_j=\min\{q,(1-(j-1)q)^+\}$. The feedback fills the lowest ranks to the cap until the budget is used. It is optimal for the entire feasible set $0\leq u_i\leq q$, $\sum_i u_i=1$, since each competitor satisfies $A_k\leq\min(kq,1)=c_k$ and the greedy policy is feasible. For instance, with $n=3$ and $q=0.4$, the three ranks receive $0.4$, $0.4$ and $0.2$ in increasing order.
+
+\section{Verification of the explicit infinite-horizon value}\label{sec:explicit}
+For $n=2$ and $b=0$, the McKean--Shepp value~\cite{McKeanShepp} is
+\begin{equation}\label{eq:value}
+ V_2(x_1,x_2)=1-e^{-2m}-2m e^{-(x_1+x_2)},\qquad m=\min(x_1,x_2).
+\end{equation}
+We verify the formula because it supplies the continuation data and the exact numerical benchmark below.
+
+\begin{lemma}[Escape on survival]\label{lem:escape}
+For any admissible control and either $i\in\{1,2\}$,
+\[
+\{\tau^u=\infty\}\subseteq\{Y_i(t)\to\infty\text{ as }t\to\infty\}\quad\text{a.s.}
+\]
+\end{lemma}
+\begin{proof}
+Fix $K>0$ and $i$. Let $T_1=\inf\{t\geq0:Y_i(t)\leq K\}$ and, recursively,
+\[
+T_{n+1}=\inf\{t\geq T_n+1:Y_i(t)\leq K\},
+\]
+with the usual convention when $T_n=\infty$. On $\{T_n<\infty,\tau^u>T_n\}$ the coordinate is at most $K$. Its drift rate is at most $1$. By the strong Markov property of the driving Brownian motion, conditionally on $\mathcal F_{T_n}$ the event
+\[
+B_i(T_n+1)-B_i(T_n)<-(K+1)
+\]
+has the fixed probability $p_K=\Pp(N(0,1)<-(K+1))>0$ and forces the coordinate to hit zero before $T_n+1$. Thus
+\[
+\Pp(T_{n+1}<\infty,\tau^u>T_{n+1})
+\leq(1-p_K)\Pp(T_n<\infty,\tau^u>T_n)
+\leq(1-p_K)^n.
+\]
+If survival occurs and $Y_i$ fails to tend to infinity, then for some integer $K$ it returns to $(-\infty,K]$ at arbitrarily large times, so every $T_n$ is finite. The displayed bound and a countable union over $K$ establish the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:value}
+The optimal infinite-horizon survival probability is \eqref{eq:value}.
+\end{proposition}
+\begin{proof}
+Let $F$ denote the right-hand side of \eqref{eq:value}. It is $C^2$ on $(0,\infty)^2$: the partial derivatives up to order two agree on the diagonal. Also $0\leq F\leq1$ and $F=0$ on the boundary. Indeed, with $m=\min(x_1,x_2)$ and $s=x_1+x_2\geq2m$,
+\[
+F\geq 1-(1+2m)e^{-2m}\geq0,\qquad F\leq1.
+\]
+For $x_1\leq x_2$, direct differentiation gives
+\[
+F_1=2e^{-2x_1}-2(1-x_1)e^{-x_1-x_2},\qquad
+F_2=2x_1e^{-x_1-x_2},
+\]
+so $F_1-F_2=2(e^{-2x_1}-e^{-x_1-x_2})\geq0$ and
+\[
+\tfrac12\Delta F+F_1=0.
+\]
+The analogous formulas hold with indices interchanged when $x_2\leq x_1$. Thus the generator under the minimum-coordinate feedback satisfies
+\[
+\tfrac12\Delta F+\1_{\{x_1\leq x_2\}}F_1+\1_{\{x_1>x_2\}}F_2=0
+\]
+throughout the open quadrant. Applying It\^o's formula up to the first time the minimum coordinate is at most $\varepsilon$, and then taking $\varepsilon\downarrow0$, shows that $F(X^*(t\wedge\tau^*))$ is a bounded martingale. The passage to the limit follows from continuity and boundedness; the stochastic integrals can be localized first.
+
+If $\tau^*<\infty$, the stopped process has value $0$ from the hitting time onward. On $\{\tau^*=\infty\}$, Lemma~\ref{lem:escape} shows that both coordinates tend to infinity, and hence $F(X^*(t))\to1$. Bounded convergence yields
+\[
+F(x)=\lim_{t\to\infty}\E_x[F(X^*(t\wedge\tau^*))]
+=\Pp_x(\tau^*=\infty).
+\]
+Theorem~\ref{thm:main} identifies this probability with the optimal value.
+\end{proof}
+
+\section{Three-dimensional numerical study}\label{sec:numerics}
+
+We take $n=3$ and $b=0$. The infinite-horizon value $V_3(x)=\Pp_x(\tau^*=\infty)$ satisfies the interior Bellman equation~\cite{GuoTangTouzi},
+\begin{equation}\label{eq:hjb3}
+ \tfrac12\Delta V_3+\max_{1\leq i\leq3}\partial_i V_3=0.
+\end{equation}
+We use Theorem~\ref{thm:main} to evaluate the minimum-coordinate policy. We also evaluate the discrete Bellman operator as an independent diagnostic of the grid approximation to policy selection.
+
+\subsection{Finite-domain continuation values}
+
+Let $\tau_L$ be the first exit from $(0,L)^3$ and assign zero payoff at every zero face. At $x_i=L$, write $(a,d)$ for the other two coordinates and set
+\[
+ F_2(a,d;B)=1-e^{-2Bm}-2Bm e^{-B(a+d)},\qquad m=\min(a,d).
+\]
+For $B>0$, Brownian scaling of \eqref{eq:value} gives the two-dimensional value for total drift budget $B$. For $B=0$ the value is zero. Define
+\begin{equation}\label{eq:facebounds}
+ g_+(a,d)=F_2(a,d;1),\qquad
+ g_-(a,d)=\max_{c\in\{0,\,0.005,\,\ldots,\,1\}}
+ (1-e^{-2cL}) F_2(a,d;1-c).
+\end{equation}
+The formulas agree where high faces meet and give zero where a high face meets a zero face. The lower payoff uses constant drift $c$ on the high coordinate and two-coordinate optimal feedback with budget $1-c$ on the others. The two survival events use independent noises. For the upper payoff, even a controller observing the third coordinate cannot improve survival of the retained pair beyond its two-coordinate value. Indeed, any budget left over after dropping the third coordinate can be assigned to one of the pair while retaining the original control as an adapted process.
+
+Define $w_L^\pm(x)=\E_x^*[g_\pm(X^*(\tau_L))]$. Before exit, the sum is bounded by $3L$ and has drift one. Taking expectations at $\tau_L\wedge t$ and then letting $t\to\infty$ gives $\E_x^*\tau_L\leq3L-\sum_i x_i$. The strong Markov property gives $V_3(x)=\E_x^*[V_3(X^*(\tau_L))]$. Applying the face bounds to the integrand yields
+\begin{equation}\label{eq:contbounds}
+ w_L^-(x)\leq V_3(x)\leq w_L^+(x),\qquad x\in(0,L)^3.
+\end{equation}
+These inequalities concern the continuous fixed-policy exit problems. Their finite-difference approximations inherit a separate mesh error.
+
+\subsection{An exponential bound for the distant-coordinate trace}\label{sec:trace}
+
+The difference between $V_3$ on a high face and its two-coordinate continuation value admits a bound uniform in the other two coordinates.
+
+\begin{proposition}\label{prop:trace}
+For every $a,d\geq0$ and $L>0$,
+\begin{equation}\label{eq:trace}
+  0\leq F_2(a,d;1)-V_3(a,d,L)
+  \leq C(L):=2\Phi(-\sqrt{2L/3})+4e^{-L/3}
+  \leq 5e^{-L/3},
+\end{equation}
+where $\Phi$ is the standard normal distribution function. In particular,
+$0\leq w_L^+(x)-V_3(x)\leq C(L)$ in $(0,L)^3$.
+\end{proposition}
+\begin{proof}
+The boundary case $ad=0$ is immediate. Until a deterministic time $t$, use two-coordinate optimal feedback on the pair starting at $(a,d)$, giving zero drift to the coordinate starting at $L$. After $t$, allocate equally. Denote the continued pair by $Y_1,Y_2$ and the third coordinate before $t$ by $H=L+B_3$. The shortfall of this feasible policy relative to $F_2(a,d;1)$ is bounded above by
+\[
+ \Pp\!\left(\min_{0\leq s\leq t}H_s\leq0\right)
+ +\E[e^{-2H_t/3}]
+ +\E[e^{-2Y_1(t)/3}+e^{-2Y_2(t)/3}].
+\]
+Indeed, survival of the pair forever implies survival of the pair to $t$. On joint survival to $t$, the loss in the equal-allocation continuation is bounded by the sum of the three conditional one-coordinate ruin probabilities. The expectations in the display drop survival indicators. Reflection for $H$ and its Gaussian moment give the first two terms as $2\Phi(-L/\sqrt t)$ and $e^{-2L/3+2t/9}$.
+
+To bound the third term, let $D(t)$ and $S(t)$ be the gap and total of the continued pair. Couple different pair initial states with the same two independent standard Brownian motions $U,Z$ driving the total and gap. These noises are the normalized sum and difference of the two ranked Brownian motions. Then $S(t)=a+d+t+\sqrt2 U(t)$. With $J(t)=\sqrt2 Z(t)-t$, the reflected gap is
+\[
+  D(t)=\max\{|a-d|+J(t),\ \sup_{0\leq s\leq t}(J(t)-J(s))\}.
+\]
+It follows from $a+d\geq|a-d|$ that $(S(t)-D(t))/2$ is at least the minimum for the continued pair started at $(0,0)$ in this coupling. For that pair, time reversal of increments on $[0,t]$ gives $D(t)$ the law of $\sup_{s\leq t}(\sqrt2 Z(s)-s)$. This is bounded in stochastic order by an exponential variable of rate $1$, the all-time supremum of Brownian motion of variance rate $2$ with drift $-1$. The total and gap are independent. Thus
+\[
+ \E[e^{-2Y_1(t)/3}+e^{-2Y_2(t)/3}]
+ \leq 2\,\E_{(0,0)}[e^{-S(t)/3+D(t)/3}]
+ \leq 3e^{-2t/9}.
+\]
+The Gaussian tail satisfies $2\Phi(-z)\leq e^{-z^2/2}$ for $z\geq0$. Taking $t=3L/2$ proves \eqref{eq:trace}. The box estimate follows by taking the expected shortfall at the exit under minimum-coordinate feedback.
+\end{proof}
+
+The analytic bound is uniform on the high face. For $L=16$, $C(L)$ is approximately $0.0204$. The two boundary solves below compare the sensitivity to the continuation data at the benchmark states.
+
+\subsection{Sorted lattice and discrete residual bounds}
+
+We solve for the exit payoff on the ordered lattice $0<x_{(1)}\leq x_{(2)}\leq x_{(3)}<L$. Sorting each neighbor acts on a permutation-invariant grid function and represents collisions at the rank interfaces. For action $i$, the central generator $L_h^i$ has neighbor jump rates $1/(2h^2)\pm1/(2h)$ in direction $i$ and $1/(2h^2)$ in the others. Thus $h\leq1$ gives a continuous-time Markov chain on the grid, stopped at the boundary. We solve the fixed-policy equation by BiCGSTAB with algebraic multigrid preconditioning.
+
+Write $\pi$ for the minimum-coordinate action, $w_h^\pi$ for its discrete exit payoff, and $J_h$ for the discrete Bellman value with the same boundary data. For an approximate solution $f$ that equals the prescribed boundary data, compute
+\[
+ r=\|L_h^\pi f\|_\infty,\qquad
+ \eta=\|\max_i L_h^i f-L_h^\pi f\|_\infty
+\]
+over interior nodes. Since $L_h^i\sum_j x_j=1$ for every action and sorting preserves that sum, the chain has mean exit time bounded by $3L-\sum_j x_j$ under any allocation. The stopped generator formula gives
+\[
+ |w_h^\pi(x)-f(x)|\leq r(3L-\textstyle\sum_j x_j),\qquad
+ 0\leq J_h(x)-w_h^\pi(x)\leq(2r+\eta)(3L-\textstyle\sum_j x_j).
+\]
+For the second bound, $\max_iL_h^i f\leq r+\eta$ bounds the expected exit payoff under every discrete policy, and the first bound controls the fixed-policy payoff. Both estimates apply at finite mesh size.
+
+The computation at $L=12$ and $h=1/32$ has $9{,}437{,}120$ interior ordered nodes, versus $383^3$ on the full cube. Its discrete Bellman gap bound is at most $2.1\times10^{-6}$ across both boundary runs. At $L=12$ and $h=1/8$, the sorted fixed-policy solver and an independently implemented full-cube Bellman solver agree within $10^{-9}$ at the eight benchmark states. Applying the full Bellman solver in the two-dimensional box of side length $6$ with exact boundary data from \eqref{eq:value} gives maximum grid errors $4.7443\times10^{-3}$, $1.1904\times10^{-3}$, and $2.9668\times10^{-4}$ at $h=0.2,0.1,0.05$. These checks motivate measuring the mesh sensitivity directly in three dimensions. The next proposition justifies convergence for the fixed-policy scheme used in these experiments.
+
+\subsection{Convergence at fixed truncation}\label{sec:mesh}
+
+\begin{proposition}\label{prop:mesh}
+Fix $L>0$ and let $h\downarrow0$ along meshes with $L/h$ integral. For either continuous boundary payoff in \eqref{eq:facebounds}, its exact sorted fixed-policy grid exit value at $x_h$ converges to $w_L^\pm(x)$ whenever $x_h\to x\in(0,L)^3$.
+\end{proposition}
+\begin{proof}
+Work first with the continued, labelled chain on the full lattice. Its exit payoff for symmetric boundary data is exactly the sorted-lattice payoff because sorting gives the same aggregated rates for all representatives of a ranked state. If several coordinates attain the minimum, changing the choice among them leaves the sorted jump rates unchanged. The labelled chain decomposes as
+\[
+ X_h(t)=x_h+M_h(t)+A_h(t),\qquad
+ A_h(t)=\int_0^t e_{i(X_h(s))}\,\dd s,\qquad
+ \langle M_{h,i},M_{h,j}\rangle_t=\delta_{ij}t.
+\]
+The drift integrals are uniformly Lipschitz, the predictable quadratic variations of the martingales are deterministic, and the jump sizes are $h$. The martingale tightness criterion gives tightness of $(M_h,A_h)$ on each compact interval and continuous limit paths. The martingale identities for the coordinates and their products pass to a subsequential limit in the joint filtration by uniform integrability. For example, the fourth moments on bounded intervals are uniformly bounded by the martingale moment inequalities, since the total jump rate is $3/h^2$. Thus the limiting martingale is a standard Brownian motion by L\'evy's characterization. These are the standard tightness and martingale identification steps in diffusion approximation~\cite[Chapter 7]{EthierKurtz}.
+
+Every limit $X$ is this Brownian motion plus a Lipschitz adapted drift. Each pairwise difference has quadratic variation $2t$, so the occupation-time formula gives zero Lebesgue time at ties. In a Skorokhod representation of the joint convergence, the paths converge uniformly on compact time intervals. At almost every time the minimizing coordinate is unique and hence its label eventually agrees for $X_h$ and $X$. Dominated convergence identifies $A(t)=\int_0^t e_{i(X(s))}\,\dd s$. Uniqueness in law for the feedback equation identifies all subsequences.
+
+The limit exits the box in finite time. At exit, a coordinate hitting a face crosses strictly outside arbitrarily soon, by the oscillations of its Brownian increments at the stopping time and the bounded drift. Up to any time strictly before exit, the continuous path is a positive distance from the boundary. Consequently the exit time and point of the chain converge in the Skorokhod representation. Boundedness and continuity of the boundary data, including at the edges, give convergence of the expected payoff.
+\end{proof}
+
+Combining Propositions~\ref{prop:trace} and~\ref{prop:mesh} gives a convergent approximation to $V_3(x)$ by first taking $h\to0$ for the upper continuation problem at a fixed $L$ and then taking $L\to\infty$.
+
+\subsection{Mesh and truncation sensitivity}
+
+For fixed $L$, let $m_{L,h}$ denote the midpoint of the two computed exit payoffs. Four refinement levels at $L=12$ and three at $L=16$ give the empirical order from the last three midpoints,
+\[
+ \log_2\left|\frac{m_{L,1/8}-m_{L,1/16}}{m_{L,1/16}-m_{L,1/32}}\right|,
+\]
+between $2.00$ and $2.03$ to two decimal places at the four test states for both box sizes. At $L=16$ and $h=1/32$, the grid has $22{,}369{,}536$ ordered nodes and the discrete Bellman gap bound is at most $6.7\times10^{-7}$. Table~\ref{tab:values} reports the two boundary runs on this grid and the change in midpoint from the preceding mesh. It also reports the second-order extrapolation $(4m_{16,1/32}-m_{16,1/16})/3$ as a point estimate. The empirical orders motivate extrapolation at these states.
+
+Figure~\ref{fig:numerics} shows mesh refinement and the effect of increasing $L$ at fixed mesh. At $(1,2,3)$ and $h=1/16$, the boundary spread decreases from $1.12\times10^{-2}$ to $4.99\times10^{-4}$ and $1.85\times10^{-5}$ as $L$ increases from $8$ to $12$ and $16$. At $L=16$, the last mesh halving moves the midpoint by $2.61\times10^{-4}$ at the same state, over an order of magnitude larger than the fine-grid boundary spread. Interpreting the numerical values as continuum approximations therefore requires accounting for mesh error even at the largest box.
+
+\begin{table}[htbp]
+\centering
+\caption{Three-dimensional fixed-policy exit problems at $L=16$. Lower and upper are the computed values for \eqref{eq:facebounds} at $h=1/32$. The mesh change is absolute relative to $h=1/16$. The last column is an empirical extrapolation of the two fine-grid midpoints.}
+\label{tab:values}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Initial state & Lower & Upper & Mesh change & Extrapolated\\\midrule
+$(0.5,0.5,0.5)$ & .086447 & .086450 & $4.14\cdot10^{-5}$ & .08646\\
+$(1,1,1)$ & .340032 & .340041 & $7.91\cdot10^{-5}$ & .34001\\
+$(2,2,2)$ & .777477 & .777497 & $1.77\cdot10^{-4}$ & .77743\\
+$(1,2,3)$ & .700455 & .700473 & $2.61\cdot10^{-4}$ & .70038\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/numerical_study.png}
+\caption{Three-dimensional joint survival and sensitivity checks. Panels (a) and (b) use the midpoint of the $L=16$, $h=1/32$ boundary runs. Constant equal allocation has exact diagonal value $(1-e^{-2x/3})^3$. Panel (c) compares successive mesh pairs at $L=12$, plotting each difference against the coarser spacing. Panel (d) compares the computed high-face continuation spreads at $h=1/16$. The dashed line in (c) is a second-order reference.}
+\label{fig:numerics}
+\end{figure}
+
+\subsection{Independent Brownian-bridge experiment}
+
+In each simulated interval of length $\delta$, we freeze the allocation at its value at the start of the interval. Conditional on positive endpoints $y_i,z_i$, the probability that coordinate $i$ stays positive throughout is $1-\exp(-2y_iz_i/\delta)$. The coordinate bridges are conditionally independent, so multiplying these probabilities and drawing a single Bernoulli variable accounts for first passages inside the interval. This samples the frozen policy exactly up to the terminal time $T$.
+
+To check the effect of continuation, consider the policy that uses frozen feedback until $T$ and optimal feedback thereafter. On each surviving simulated path with state $y$ at $T$, compute lower and upper scores
+\begin{equation}\label{eq:mccontinuation}
+ G_-(y)=\prod_{i=1}^3(1-e^{-2y_i/3}),\qquad
+ G_+(y)=F_2(y_{(1)},y_{(2)};1).
+\end{equation}
+The lower score implements equal drift after $T$. The upper score discards the largest coordinate. Assign zero on paths killed by $T$. The two score expectations bound the survival probability of the specified policy. Their paired difference measures the range left by this continuation choice. The sample standard errors quantify Monte Carlo variation, while the freezing interval still affects the policy. More generally, boundary crossing for discretely observed killed diffusions can create a separate bias~\cite{Gobet}.
+
+\input{tables/monte_carlo}
+\section{Discussion}
+
+Pathwise comparison extends survival optimality to constrained budgets and to payoffs that increase in the partial-sum path order. The covariance extension relies on invariance under the rank permutation. The numerical continuation bounds additionally use independence. The exponential trace estimate controls truncation for the upper continuation problem, and Proposition~\ref{prop:mesh} establishes mesh convergence at fixed $L$. A quantitative bound on the mesh error would complement the discrete residual estimates. The reported extrapolations use the orders observed at the benchmark states. Equation~\eqref{eq:series-certification} gives a separate route to continuous error bounds through the two reflecting-face residuals. Appendix~\ref{sec:formula-diagnostics} gives a verification criterion for proposed three-coordinate formulas and applies it to the exponential and separated-mode candidates.
+
+\appendix
+\section{Diagnostics for candidate three-coordinate formulas}\label{sec:formula-diagnostics}
+
+\subsection{Verification of a proposed expression}
+
+Let $\mathcal L_* f=\tfrac12\Delta f+\partial_{i(x)}f$ in the positive orthant. The following criterion uses the optimal policy established above. It can be applied directly to a formula given on the ordered chamber once its symmetric extension has the required regularity.
+
+\begin{proposition}\label{prop:formula}
+Let $f$ be bounded and continuous on $[0,\infty)^3$, symmetric, and $C^2$ on $(0,\infty)^3$. Suppose $f=0$ on the coordinate faces, $\mathcal L_*f=0$ on $0<x_1<x_2<x_3$, and $f(x)\to1$ as $\min_i x_i\to\infty$. Then $f=V_3$.
+\end{proposition}
+\begin{proof}
+Symmetry gives the equation on all strictly ordered chambers, and continuity of the first and second derivatives extends it to each tie for the chosen minimum index. Apply It\^o's formula to $f(X^*)$ up to the ruin time, with localization inside the orthant. Continuity at the boundary and boundedness give the stopped martingale. The proof of Lemma~\ref{lem:escape} applies to each of the three coordinates, since each has drift at most one. On survival the minimum therefore tends to infinity. On ruin the stopped value is zero. Bounded convergence identifies $f(x)$ with $\Pp_x(\tau^*=\infty)$.
+\end{proof}
+
+\subsection{Separated modes and chamber matching}\label{sec:chamber-series}
+
+Write $(x,y,z)=(x_1,x_2,x_3)$ in the chamber $0<x<y<z<L$. We compute the upper exit problem $w_L^+$ in \eqref{eq:contbounds}. Its Dirichlet faces are $x=0$ and $z=L$. On its two reflecting faces, the inward unit-normal derivatives are
+\[
+ D_{12}=(\partial_y-\partial_x)/\sqrt2,\qquad
+ D_{23}=(\partial_z-\partial_y)/\sqrt2 .
+\]
+They arise directly from the ranked equation. In the strict chamber the operator is $\mathcal L_*=\tfrac12\Delta+\partial_x$ and
+$\mathcal L_*(e^{-x}W)=\tfrac12 e^{-x}(\Delta-1)W$.
+Thus the separated modes in the original proposal solve the interior equation. With frequencies in $(\pi/L)\mathbb N$, their termwise trace on $z=L$ is zero.
+
+We write $w_L^+(x,y,z)=F_2(x,y;1)+e^{-x}R(x,y,z)$. The explicit lifting $F_2$ solves the chamber equation, sets both Dirichlet traces, and has $D_{12}F_2=0$ on $x=y$. It has $D_{23}F_2=-\sqrt2\,x e^{-x-y}$ on $y=z$. The correction solves
+\begin{align*}
+ (\Delta-1)R&=0,\qquad R|_{x=0}=R|_{z=L}=0,\\
+ (\partial_y-\partial_x+1)R&=0 &&(x=y),\\
+ (\partial_z-\partial_y)R&=2x e^{-y} &&(y=z).
+\end{align*}
+In particular the forcing on the second reflecting face comes from the lifting. The coefficients depend on both interfaces.
+
+For $1\leq m,n\leq N$, put $p=m\pi/L$, $q=n\pi/L$, and $\lambda=\sqrt{1+p^2+q^2}$. The expansion uses the following four families for $R$, up to column scaling.
+\begin{align*}
+ &\sinh(\lambda x)\sin(py)\sin(qz),\\
+ &\sin(px)\sin(qy)\sinh(\lambda(L-z)),\\
+ &\sin(px)e^{-\lambda y}\sin(qz),\qquad
+   \sin(px)e^{\lambda(y-L)}\sin(qz).
+\end{align*}
+The first is the proposed family. All terms solve $(\Delta-1)R=0$ and satisfy both homogeneous Dirichlet conditions. The added families use separation in the other coordinate directions. With $\phi_j$ denoting a scaled mode for $R$, the two blocks of the collocation matrix have entries $D_i(e^{-x}\phi_j)(s_\ell)$ at face points $s_\ell$, for $i=12,23$. Their right sides are respectively zero and $\sqrt2\,x e^{-x-y}$. We fit the coefficients using column-normalized least squares with relative singular-value cutoff $10^{-11}$. The validation points on each face are distinct from the fitting points. No finite-difference values enter the fit.
+
+\begin{table}[htbp]
+\centering
+\caption{Boundary collocation at $L=16$. The RMS residuals refer to inward unit-normal derivatives on the two reflecting faces at held-out points. The last column is the maximum absolute difference from the extrapolated upper finite-difference solution over eight benchmark states.}
+\label{tab:chamber-series}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Modes & $N$ & RMS at $x=y$ & RMS at $y=z$ & Max.\ value difference\\
+\midrule
+Proposed family & 24 & $5.03\,10^{-3}$ & $3.28\,10^{-2}$ & $1.94\,10^{-1}$\\
+Four families   & 8  & $1.59\,10^{-3}$ & $7.23\,10^{-4}$ & $2.48\,10^{-3}$\\
+Four families   & 12 & $9.52\,10^{-4}$ & $3.42\,10^{-4}$ & $4.15\,10^{-4}$\\
+Four families   & 16 & $4.76\,10^{-4}$ & $2.04\,10^{-4}$ & $1.13\,10^{-4}$\\
+Four families   & 24 & $2.30\,10^{-4}$ & $8.29\,10^{-5}$ & $8.19\,10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $(1,2,3)$, the four-family expansion with $N=24$ gives $0.700323$, compared with $0.700473$ on the $h=1/32$ upper grid and $0.700387$ after upper-grid extrapolation. Changing the SVD cutoff from $10^{-10}$ to $10^{-12}$ and changing the training corner sample gives values between $0.700319$ and $0.700434$ in the tested configurations. The fit retains $1015$ of $2304$ singular directions under the default cutoff. Table~\ref{tab:chamber-series} reports finite-mode agreement. Establishing convergence of these fits would require control of the residuals over the full reflecting faces.
+
+There is a direct error estimate for this purpose. Let $f$ denote a finite-mode fit with the Dirichlet traces imposed exactly and put $\varepsilon_{ij}=\sup_{\{x_i=x_j\}}|D_{ij}f|$ on the corresponding chamber face. For ordered initial state $(x,y,z)$,
+\begin{equation}\label{eq:series-certification}
+ |f(x,y,z)-w_L^+(x,y,z)|
+ \leq \sqrt2\big[(2L-y-z)\varepsilon_{12}+(L-z)\varepsilon_{23}\big].
+\end{equation}
+To see this, stop the ranked process at $\tau_L$ and apply It\^o's formula. The interior generator vanishes. The two boundary terms are $\sqrt2\int D_{ij}f\,\dd K_{i}$ for $(i,j)=(1,2),(2,3)$, with the normalization in Section~\ref{sec:model}. The top two ranks have sum with zero drift and regulator $K_1$, and the top rank has zero drift and regulator $K_2$. Taking expectations yields $\E_x^* K_1(\tau_L)\leq2L-y-z$ and $\E_x^* K_2(\tau_L)\leq L-z$. These bounds follow first at $\tau_L\wedge t$ and then by monotone convergence. Boundedness of $f$ and $\E_x^*\tau_L<\infty$ justify passing to the stopped expectation. The sampled residuals in Table~\ref{tab:chamber-series} are diagnostics for the suprema in \eqref{eq:series-certification}.
+
+The same stopped calculation applied to the lifting gives the exact identity
+\[
+ F_2(x,y;1)-w_L^+(x,y,z)
+ =2\,\E_{x,y,z}^*\left[
+   \int_0^{\tau_L} X_{(1)}^*(t)e^{-X_{(1)}^*(t)-X_{(2)}^*(t)}\,\dd K_2(t)
+ \right].
+\]
+The integrand is evaluated when the two upper ranks meet. This identifies the correction to the lifting as a weighted collision term.
+
+\subsection{A restriction on finite exponential ansatzes}
+
+The recursive trace rules out a finite sum of real exponentials of linear forms on the ordered chamber. Suppose such a representation has terms $c_j e^{\lambda_j\cdot x}$, with constant $c_j$ and $\lambda_j\in\R^3$. Group the terms by $\lambda_{j,3}$. For fixed $0<x_1<x_2$, a finite limit as $x_3\to\infty$ requires every coefficient of a positive exponential rate in $x_3$ to vanish at $(x_1,x_2)$. The trace is then a finite sum of exponentials in $(x_1,x_2)$ from the zero rates. Fixing $x_2-x_1=d>0$ would make
+\[
+  V_2(x_1,x_1+d)=1-e^{-2x_1}-2e^{-d}x_1 e^{-2x_1}
+\]
+a finite sum of pure real exponentials in $x_1$. This fails by linear independence of exponential polynomials with distinct real rates and their polynomial factors. Polynomial prefactors and infinite series remain candidates for verification.
+
+\subsection{An exact test of the exponential candidate}
+
+A separate candidate from the December 2025 numerical notes~\cite{TaoNote} has the form
+\[
+ U(x)=1-e^{-2m}-3m e^{-(x_1+x_2+x_3)}-2m Q(x),\qquad
+ Q(x)=\frac{\sum_{i<j}e^{-2(x_i+x_j)}}{\sum_{i<j}e^{-(x_i+x_j)}} .
+\]
+At a point on $x_1=x_2<x_3$, the symmetric factors give equal first derivatives in directions $1$ and $2$. Approaching from $x_1<x_2<x_3$, where $m=x_1$, therefore yields
+\[
+ (\partial_1-\partial_2)U
+ =2e^{-2x_1}-3e^{-(x_1+x_2+x_3)}-2Q(x)
+ \quad\text{on the chamber side of the tie face}.
+\]
+At $(\log 2,\log 2,\log 4)$, the three factors $e^{-(x_i+x_j)}$ are $1/4,1/8,1/8$, so $Q=3/16$ and this normal derivative difference is $-1/16$. The other chamber gives the opposite sign by symmetry. Thus the candidate fails the necessary matching condition for the $C^2$ value of this uniformly elliptic problem~\cite{GuoTangTouzi}. This supplies an exact diagnostic at the tie face for the exponential candidate.
+
+An independent check uses the strict chamber. Write $G=3e^{-(x_1+x_2+x_3)}+2Q$, so on that chamber
+\[
+  (\tfrac12\Delta+\partial_1)U
+  =-G-\partial_1G-x_1(\partial_1G+\tfrac12\Delta G).
+\]
+At $(\log 2,2\log 2,3\log 2)$, the pair exponentials in $Q$ are $1/8,1/16,1/32$. Differentiation gives $G=15/64$, $\partial_1G=-109/448$ and $\Delta G=2129/3136$. Substituting these into the last display gives
+\[
+  (\tfrac12\Delta+\partial_1)U
+  =\frac{1}{112}-\frac{603}{6272}\log 2<0 .
+\]
+The sign follows already from $\log 2>1/2$. This gives an interior rejection independently of the tie-face check.
+
+\begin{thebibliography}{99}
+\bibitem{McKeanShepp}
+H. P. McKean and L. A. Shepp, ``The Advantage of Capitalism vs. Socialism Depends on the Criterion,'' \emph{Zapiski Nauchnykh Seminarov POMI}, vol. 328, 2005, pp. 160--168. Available at \url{https://www.mathnet.ru/eng/znsl312}. 
+\bibitem{GuoTangTouzi}
+G. Guo, W. Tang, and N. Touzi, ``Optimal resource allocation for maintaining system solvency,'' arXiv:2603.27622, version 2, 2026. \url{https://arxiv.org/abs/2603.27622v2}.
+\bibitem{BannerGhomrasni}
+A. D. Banner and R. Ghomrasni, \emph{Local times of ranked continuous semimartingales}, Stochastic Processes and their Applications, 118 (2008), 1244--1253. \url{https://doi.org/10.1016/j.spa.2007.08.001}.
+\bibitem{Sarantsev}
+A. Sarantsev, \emph{Comparison techniques for competing Brownian particles}, Journal of Theoretical Probability, 32 (2019), 545--585. \url{https://arxiv.org/abs/1305.1653}.
+\bibitem{GranditsKlein}
+P. Grandits and M. Klein, \emph{Ruin probability in a two-dimensional model with correlated Brownian motions}, Scandinavian Actuarial Journal, 2021(5), 362--379. \url{https://doi.org/10.1080/03461238.2020.1845788}.
+\bibitem{EthierKurtz}
+S. N. Ethier and T. G. Kurtz, \emph{Markov Processes: Characterization and Convergence}, Wiley, 1986. \url{https://doi.org/10.1002/9780470316658}.
+\bibitem{TaoNote}
+S. Tao, \emph{Numerical Verification of a Candidate Explicit Solution for the 3-Dimensional Emergency Room Problem}, research notes, December 2025.
+\bibitem{Gobet}
+E. Gobet, ``Weak approximation of killed diffusion using Euler schemes,'' \emph{Stochastic Processes and their Applications}, 87 (2000), 167--197. \url{https://doi.org/10.1016/S0304-4149(99)00109-X}.
+\end{thebibliography}
+\end{document}

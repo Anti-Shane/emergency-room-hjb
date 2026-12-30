@@ -1,50 +1,68 @@
 # The Emergency Room Problem
 
-A stochastic control problem from my work at the MICS Lab at CentraleSupélec. Several Brownian reserves share a fixed amount of additional drift. The system fails as soon as any reserve hits zero. A tax-funded support budget divided among vulnerable assets is one interpretation of the model.
+I started this work during a research internship with Gaoyue Guo at CentraleSupélec’s MICS Lab. Several Brownian reserves share a drift budget, and the system fails when the first reserve reaches zero. The question is how to allocate that budget as the reserves move.
 
-[Portfolio case study](https://portfolio.chang-kong.xyz/emergency-room) · [Manuscript](https://portfolio.chang-kong.xyz/assets/emergency-room/research-manuscript.pdf) · [Code and reproduction archive](https://portfolio.chang-kong.xyz/assets/emergency-room/research-reproduction.zip)
+[Portfolio case study](https://portfolio.chang-kong.xyz/emergency-room) · [Research manuscript](minimum-coordinate-proof/Pathwise-Majorization-Brownian-Drift-Allocation.pdf) · [Short coupling proof](coupling-note/coupling-note.pdf)
 
-## Model and optimal policy
+## Policy and HJB
 
-For positive initial reserves and independent standard Brownian motions, consider
-
-$$
-dX_i(t)=\bigl(\mu+a_i(t)\bigr)\,dt+dB_i(t),
-\qquad a_i(t)\ge 0,
-\qquad \sum_{i=1}^{n}a_i(t)=b.
-$$
-
-Here $\mu$ is a common baseline drift, $b$ is the fixed support budget, and the allocation is adapted to current and past observations. Let $\tau=\inf\{t\ge 0:\min_i X_i(t)\le 0\}$.
-
-**Allocating the entire budget to a current minimum maximizes the probability that all reserves survive.** In the pathwise coupling, the policy raises the sum of the $k$ smallest ranked reserves for every $k$ at every time, with the same total reserve. The case $k=1$ orders the first default times and gives the survival comparison. The manuscript also treats per-coordinate caps and other constrained allocations.
-
-## HJB formulation
-
-For remaining horizon $s$, set $V(s,x)=\sup_a\Pr_x(\tau>s)$. On the positive orthant the finite-horizon HJB is
+The baseline model has independent unit-variance Brownian motions, common baseline drift $b$, and a shared unit budget. An admissible policy $a(t)$ uses current and past information, with $a_i(t)\geq 0$ and $\sum_i a_i(t)=1$.
 
 $$
-\partial_s V
-= \tfrac12\Delta V + \mu\sum_i\partial_{x_i}V
-+ \sup_{\substack{a_i\ge0\\\sum_i a_i=b}} a\cdot\nabla V.
+dX_i(t)=(b+a_i(t))\,dt+dW_i(t),\qquad \tau=\inf\{t\geq0:\min_i X_i(t)\leq0\}.
 $$
 
-The initial value is $V(0,x)=1$ for positive $x$. The survival value is zero on the absorbing faces for $s>0$. The control term can be written as $b\max_i\partial_{x_i}V$ for smooth $V$. The pathwise coupling in the manuscript establishes which policy is optimal.
+In the interior, the formal stationary HJB equation for optimal joint survival is
 
-<!-- For a solver implementation, document the outer boundary, rank-tie conditions, mesh, and convergence diagnostics here. -->
+$$
+\tfrac12\Delta V+b\sum_i\partial_i V+\max_i\partial_i V=0,
+\qquad V=0\quad\text{on an axis.}
+$$
 
-## Monte Carlo check
+The ranked coupling in the manuscript gives drift to the current minimum. With the same starting state, it keeps every lower partial sum at least as large as under a competing allocation, while the total is equal. The first partial sum is the minimum itself. This orders the first hitting times and yields optimality for all-survive at any fixed horizon and over the infinite horizon, under the coupling assumptions. In the numerical experiment $b=0$.
 
-The Python experiment chooses an allocation at each time step and holds it fixed between observations. It uses Brownian bridges to account for zero crossings between positive endpoints. Report the initial state, time horizon, step size, path count, random seed, and sampling standard error with each estimate.
+## Numerical results
 
-For the initial state $(1,2,3)$, the simulation used horizon 36, step size 0.005, and 150,000 paths. It estimated a survival probability of 0.69904 for the time-discretized policy, with a sampling standard error of 0.00118. Mesh sensitivity and finite-domain error are reported separately for the finite-difference calculation.
+![Three-coordinate survival and numerical checks](three_dimensional_numerics/numerical_study.png)
 
-## Reproduce the numerical results
+| Check | Result |
+| --- | --- |
+| Exact two-coordinate benchmark, $L=6$ | Maximum error falls from 0.001190 at $h=0.1$ to 0.000297 at $h=0.05$. |
+| Ordered 3D grid, state $(1,2,3)$, $L=16$, $h=1/32$ | Lower and upper boundary runs give 0.700455 and 0.700473. The mesh-extrapolated estimate is about 0.70038. |
+| Brownian-bridge Monte Carlo, same state | At $T=36$, $\Delta t=0.005$, 150,000 paths give a lower estimate of 0.69904 (sampling SE 0.00118) for the time-discretized policy. |
+| Separated series, same state | The enriched fit gives 0.700323 versus 0.700387 from grid extrapolation with matched boundary data. |
 
-The linked archive includes the Python scripts, benchmark data, separated-series fits, and manuscript source. Use Python 3.12 with NumPy, SciPy, PyAMG, and Matplotlib. From the extracted archive root, a small check is
+The grid boundary spread is measured at fixed mesh spacing. The extrapolated estimate has no certified continuous mesh error bound. Brownian-bridge weights account for between-step hits under piecewise constant allocations. Their standard error measures sampling variability for that policy. The series fits rank-tie conditions by collocation; its sampled residuals are numerical checks.
 
-```sh
-cd three_dimensional_numerics
-python3 check_2d.py --out-dir runs/2d
+## Reproduce
+
+Python 3.12 was used for the reruns. The pinned scientific stack is in [requirements.txt](requirements.txt).
+
+```bash
+git clone https://github.com/Anti-Shane/emergency-room-hjb.git
+cd emergency-room-hjb
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+bash reproduce.sh quick
 ```
 
-Run `bash reproduce.sh` from the archive root for the full study. The largest grid used several gigabytes of memory.
+The quick run checks the exact 2D value, solves both ordered 3D boundary problems at $L=8$, $h=1/4$, runs a 10,000-path bridge simulation per starting state and fits a small separated series. Outputs go to `runs/quick/`. To rerun both fine Monte Carlo and the full series independently of the grids:
+
+```bash
+mkdir -p runs/targeted
+python three_dimensional_numerics/monte_carlo.py \
+  --T 36 --dt .005 --n 150000 --seed 250319 --output "$PWD/runs/targeted/mc.json"
+OPENBLAS_NUM_THREADS=1 python three_dimensional_numerics/solve_chamber_series.py \
+  --sensitivity --out-dir runs/targeted/series
+```
+
+`bash reproduce.sh full` rebuilds all 11 grid configurations, the main figure, both Monte Carlo runs and the series. Allow substantial memory and time for the largest system (22,369,536 ordered nodes). Outputs go to `runs/full/`. [Reported grid values](three_dimensional_numerics/benchmark_values.csv), [simulation results](three_dimensional_numerics/monte_carlo_T36_dt0005.json), and [series comparisons](three_dimensional_numerics/chamber_series/comparison.csv) are included for inspection without solving the largest grid. The manuscript source can be built with `latexmk -pdf main.tex` from [minimum-coordinate-proof](minimum-coordinate-proof).
+
+Release checks reproduced the 2D errors, the 150,000-path experiment and all 120 archived series comparisons. The full launcher also rebuilds the fine-grid evidence from scratch.
+
+## Research record
+
+The first numerical check was the exact 2D benchmark. For 3D I switched to a grid of ordered coordinates and tracked three separate effects: mesh refinement, truncation at the outer boundary, and sampling error. I kept the old 3D calculations in the archive alongside the newer results. The expanded manuscript is an unpublished follow-up. Codex assisted with proof development, computations and writing.
+
+The exact 2D benchmark is due to [McKean and Shepp](https://www.mathnet.ru/eng/znsl312). See [Guo, Tang and Touzi](https://arxiv.org/abs/2603.27622v2) for the infinite-horizon all-survive result in the relevant drift regime.

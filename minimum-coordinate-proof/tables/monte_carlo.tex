@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+\centering
+\caption{Brownian-bridge results at $T=36$. The lower score estimates the value of a feasible policy. The paired spread is the mean of $G_+-G_-$ on the same simulated paths, with zero scores on killed paths. Standard errors are in parentheses.}
+\label{tab:mc}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Initial state & Lower score, $\delta=.02$ & Lower score, $\delta=.005$ & Paired spread, $\delta=.005$\\
+\midrule
+$(0.5,0.5,0.5)$ & .08399 (.00080) & .08562 (.00072) & .00026 (.00001)\\
+$(1,1,1)$ & .33452 (.00136) & .33810 (.00122) & .00100 (.00002)\\
+$(2,2,2)$ & .77262 (.00120) & .77571 (.00107) & .00191 (.00003)\\
+$(1,2,3)$ & .69619 (.00132) & .69904 (.00118) & .00169 (.00003)\\
+\bottomrule\end{tabular}
+\end{table}
+
+Table~\ref{tab:mc} uses independent runs with $120{,}000$ paths per state at $\delta=.02$ and $150{,}000$ at $\delta=.005$. All four reported lower-score estimates increase on the finer time grid. Their changes are about $1.5$ to $2.0$ combined standard errors, so the data give a time-step sensitivity check with substantial sampling uncertainty. The finer estimates are within two of their own standard errors of the finest $L=16$ finite-difference midpoints at the test states. This comparison uses distinct estimands. The paired spread measures the uncertainty in continuation for the frozen policy, and a sampling interval for its lower score concerns that feasible policy.

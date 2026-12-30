@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+runs/
+*.aux
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz

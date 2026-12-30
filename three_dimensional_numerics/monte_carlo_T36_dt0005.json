@@ -1,0 +1,83 @@
+{
+  "parameters": {
+    "n": 150000,
+    "dt": 0.005,
+    "T": 36.0,
+    "seed": 250319,
+    "output": "monte_carlo_T36_dt0005.json"
+  },
+  "results": [
+    {
+      "initial": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "lower_estimate": 0.08561501060244892,
+      "mc_standard_error": 0.0007213091160984481,
+      "mc_95_interval": [
+        0.08420124473489596,
+        0.08702877647000187
+      ],
+      "upper_continuation_estimate": 0.0858710120339832,
+      "upper_mc_standard_error": 0.0007233967377681415,
+      "continuation_width": 0.0002560014315342808,
+      "width_mc_standard_error": 9.849912117960718e-06,
+      "survived_to_T": 12881
+    },
+    {
+      "initial": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "lower_estimate": 0.3381010064642164,
+      "mc_standard_error": 0.0012188581412449293,
+      "mc_95_interval": [
+        0.33571204450737635,
+        0.3404899684210565
+      ],
+      "upper_continuation_estimate": 0.33910383933929666,
+      "upper_mc_standard_error": 0.0012222943230229498,
+      "continuation_width": 0.0010028328750802825,
+      "width_mc_standard_error": 1.9531563586351233e-05,
+      "survived_to_T": 50868
+    },
+    {
+      "initial": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "lower_estimate": 0.7757062889148268,
+      "mc_standard_error": 0.0010713943571678893,
+      "mc_95_interval": [
+        0.7736063559747778,
+        0.7778062218548759
+      ],
+      "upper_continuation_estimate": 0.7776194193276738,
+      "upper_mc_standard_error": 0.0010736329610370292,
+      "continuation_width": 0.0019131304128468768,
+      "width_mc_standard_error": 2.7513618166811565e-05,
+      "survived_to_T": 116647
+    },
+    {
+      "initial": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "lower_estimate": 0.6990352554335355,
+      "mc_standard_error": 0.0011798072369276983,
+      "mc_95_interval": [
+        0.6967228332491572,
+        0.7013476776179138
+      ],
+      "upper_continuation_estimate": 0.7007223195300245,
+      "upper_mc_standard_error": 0.0011823414448173522,
+      "continuation_width": 0.0016870640964890655,
+      "width_mc_standard_error": 2.5359687432292428e-05,
+      "survived_to_T": 105112
+    }
+  ]
+}

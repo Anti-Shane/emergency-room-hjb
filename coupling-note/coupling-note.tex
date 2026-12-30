@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,hyperref}
+\hypersetup{pdftitle={A Short Coupling Proof for Brownian Drift Allocation},colorlinks=true,urlcolor=blue}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\begin{document}
+\begin{center}
+  {\LARGE A Short Coupling Proof for Brownian Drift Allocation}\\[5pt]
+  {\small Companion to \emph{Pathwise Majorization for Brownian Drift Allocation}}
+\end{center}
+
+\textbf{Statement.} Let \(n\ge2\) Brownian coordinates start at the same positive state under each policy, with independent unit-variance noises and common baseline drift \(b\). An admissible control uses current information and chooses nonnegative drift rates summing to one. The policy that gives the whole budget to a current minimum admits a coupling with any admissible policy in which all sums of the \(k\) smallest coordinates are larger or equal at every time. The total is the same. In particular it maximizes joint survival at every horizon.
+
+\textbf{The coupling.} Continue all coordinates after ruin for the comparison. The ranked Brownian motion \(\beta\) is obtained by predictably permuting the instantaneous labelled Brownian increments. Its bracket is \(tI\), so it is Brownian by L\'evy's characterization. Let \(S_k\) be the sum of the \(k\) smallest coordinates, \(A_k\) their total assigned rate and \(S_0=0\). The ranked semimartingale formula gives
+\[
+ S_k(t)=F_k(t)-K_k(t),\qquad
+ F_k(t)=S_k(0)+\sum_{j\le k}\beta_j(t)+bkt+\int_0^t A_k(s)\,ds .
+\]
+Here \(K_n=0\). For \(1\le k<n\), \(K_k\) is the upper reflection regulator at the moving barrier \(B_k=(S_{k-1}+S_{k+1})/2\). The barrier comes from the order of consecutive ranks and the regulator increases only at their ties. The scalar reflection formula gives
+\[
+ S_k(t)=\min\!\left\{F_k(t),\inf_{0\le s\le t}
+       [F_k(t)-F_k(s)+B_k(s)]\right\}.
+\]
+On the same ranked noise, replace \(A_k\) by \(1\) for each \(k\ge1\) to define \(F_k^*\). These are the minimum-policy inputs. The reflection equations have a unique nonanticipating solution for continuous inputs with ordered initial coordinates. Indeed, their right sides define a contraction on the interior paths with fixed endpoints \(S_0=0\), \(S_n=F_n\). In the uniform norm weighted by \(w_k=\sin(\pi k/n)\), the Lipschitz factor is
+\((w_{k-1}+w_{k+1})/(2w_k)=\cos(\pi/n)<1\).
+Thus the solution driven by \(F^*\) has the ranked law of minimum-coordinate feedback.
+
+\textbf{Comparison in one step.} On \([0,T]\) set \(d=\max_{1\le k<n}\sup_{t\le T}(S_k(t)-S_k^*(t))^+/w_k\). The endpoints agree, so \(B_k-B_k^*\le d(w_{k-1}+w_{k+1})/2\). Each \(F_k^*-F_k\) starts at zero and is nondecreasing. Both the input value and its increments in the reflection formula therefore improve under the minimum policy. It follows that
+\[
+ (S_k(t)-S_k^*(t))^+\le d(w_{k-1}+w_{k+1})/2 .
+\]
+Taking the weighted maximum gives \(d\le\cos(\pi/n)d\), hence \(d=0\). The pathwise order holds on all finite intervals and therefore on \([0,\infty)\). With \(k=1\), this orders the first times at which the minimum hits zero.
+
+\textbf{Capped rates.} With a common cap \(q\ge1/n\), fill the lowest ranks to the cap until the unit budget is used. This simultaneously gives \(A_k^*=\min(kq,1)\) for every \(k\). Substituting these rates gives the same proof since each competitor satisfies \(A_k\le A_k^*\).
+
+{\small The full manuscript gives the ranked decomposition and well-posedness details, the extension to permutation-invariant Brownian covariance and the numerical study. For the original survival problem and the known infinite-horizon result, see \href{https://www.mathnet.ru/eng/znsl312}{McKean--Shepp} and \href{https://arxiv.org/abs/2603.27622v2}{Guo--Tang--Touzi}.}
+\end{document}
